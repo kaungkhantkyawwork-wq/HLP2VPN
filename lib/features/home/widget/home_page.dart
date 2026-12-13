@@ -198,8 +198,8 @@ class _CyberServerSelector extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                         splashColor: const Color(0x3323DFFF),
                         highlightColor: const Color(0x1A23DFFF),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Text(
                             title,
                             maxLines: 1,
