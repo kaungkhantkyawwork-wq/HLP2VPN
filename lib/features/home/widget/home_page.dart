@@ -131,10 +131,8 @@ class HomePage extends HookConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               _CyberServerSelector(
+                                title: activeProfile.valueOrNull?.name ?? 'HLP2VPN Servers',
                                 onTap: () => ref.read(bottomSheetsNotifierProvider.notifier).showProfilesOverview(),
-                                onRefresh: activeProfile.valueOrNull != null && activeProfile.valueOrNull!.name != 'HLP2VPN Servers'
-                                    ? () => ref.read(foregroundProfilesUpdateNotifierProvider.notifier).trigger()
-                                    : null,
                               ),
                               // Give the subscription selector and the main power dial
                               // more breathing room so they read as two premium sections.
@@ -163,10 +161,10 @@ class HomePage extends HookConsumerWidget {
 }
 
 class _CyberServerSelector extends StatelessWidget {
-  const _CyberServerSelector({required this.onTap, this.onRefresh});
+  const _CyberServerSelector({required this.title, required this.onTap});
 
+  final String title;
   final VoidCallback onTap;
-  final VoidCallback? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -203,7 +201,7 @@ class _CyberServerSelector extends StatelessWidget {
                         child: const Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
                           child: Text(
-                            'HLP2VPN Servers',
+                            title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -217,12 +215,6 @@ class _CyberServerSelector extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (onRefresh != null)
-                    IconButton(
-                      tooltip: 'Refresh subscription',
-                      onPressed: onRefresh,
-                      icon: const Icon(Icons.refresh_rounded, color: Color(0xFF8BEFFF), size: 20),
-                    ),
                   const SizedBox(width: 4),
                   Material(
                     color: Colors.transparent,
