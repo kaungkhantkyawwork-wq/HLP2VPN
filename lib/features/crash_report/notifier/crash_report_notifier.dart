@@ -74,9 +74,11 @@ class CrashReportNotifier extends Notifier<CrashReport?> {
     _log.info('new crash report ${newest.name} (${newest.source}), asking to send it');
     _offering = true;
     try {
+      // Persist before opening the dialog. If Android kills the app while the report is
+      // visible (or the user force-closes it), the same crash must not prompt on every launch.
+      await ref.read(Preferences.lastSeenCrashReport.notifier).update(key);
       state = newest;
       await ref.read(dialogNotifierProvider.notifier).showCrashReport();
-      await ref.read(Preferences.lastSeenCrashReport.notifier).update(key);
     } finally {
       state = null;
       _offering = false;
