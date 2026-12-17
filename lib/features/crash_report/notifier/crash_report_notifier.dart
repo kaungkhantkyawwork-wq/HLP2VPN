@@ -23,44 +23,17 @@ final crashReportNotifierProvider = NotifierProvider<CrashReportNotifier, CrashR
 class CrashReportNotifier extends Notifier<CrashReport?> {
   @override
   CrashReport? build() {
-    final crashes = ref.read(hiddifyCoreServiceProvider).core.coreCrashes.listen((_) => unawaited(_checkAfterCrash()));
-    ref.onDispose(crashes.cancel);
+    // HLP2VPN does not interrupt users with automatic crash-report dialogs.
+    // Diagnostic reports remain available from the app's manual report entry points.
     return null;
   }
 
   bool _checked = false;
   bool _offering = false;
 
-  Future<void> _checkAfterCrash() async {
-    if (!ref.read(Preferences.introCompleted)) return;
-    try {
-      final reports = await ref.read(hiddifyCoreServiceProvider).core.fgClient.listCrashReports(Empty());
-      await _offer(reports.reports);
-    } catch (e) {
-      _log.debug('crash reports not available after the crash: $e');
-    }
-  }
-
-  /// Called once the first frame is up. The core may still be setting up, so the list is asked
-  /// for a few times before giving up for this run.
-  Future<void> checkOnStart() async {
-    if (_checked) return;
-    _checked = true;
-    if (!ref.read(Preferences.introCompleted)) return;
-    final app = appCrashReports(ref.read(appDirectoriesProvider).requireValue.workingDir);
-    for (var attempt = 0; attempt < 3; attempt++) {
-      try {
-        final reports = await ref.read(hiddifyCoreServiceProvider).core.fgClient.listCrashReports(Empty());
-        await _offer([...reports.reports, ...app]);
-        return;
-      } catch (e) {
-        _log.debug('crash reports not available yet: $e');
-        await Future<void>.delayed(const Duration(seconds: 3));
-      }
-    }
-    // the core never answered: the app's own crashes are still worth offering
-    await _offer(app);
-  }
+  /// Automatic crash prompts are disabled in HLP2VPN. Keep this method as a no-op because
+  /// startup still calls it; users can submit diagnostics manually from the report screen.
+  Future<void> checkOnStart() async {}
 
   Future<void> _offer(List<CrashReport> reports) async {
     // one dialog at a time: a crash while it is open is offered after it, by the next check
