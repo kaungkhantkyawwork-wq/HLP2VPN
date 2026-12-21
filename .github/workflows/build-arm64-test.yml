@@ -13,6 +13,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  CHANNEL: prod
 concurrency:
   group: hlp2vpn-arm64-test-${{ github.ref }}
   cancel-in-progress: true
