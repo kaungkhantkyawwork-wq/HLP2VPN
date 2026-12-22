@@ -39,9 +39,6 @@ import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 interface PlatformInterfaceWrapper : PlatformInterface {
-    // HLP2VPN is distributed outside app stores.
-    override fun underAppStore(): Boolean = false
-
     override fun usePlatformAutoDetectInterfaceControl(): Boolean = true
 
     override fun autoDetectInterfaceControl(fd: Int) {
